@@ -119,13 +119,21 @@ class TkTrainingSetAnalysis(seamm.TkNode):
         P = self.node.parameters
 
         # Then create the widgets
-        for key in P:
-            if key[0] != "_" and key not in (
-                "results",
-                "extra keywords",
-                "create tables",
-            ):
-                self[key] = P[key].widget(frame)
+        keys = (
+            "structures",
+            "configurations",
+            "compare",
+            "2nd structures",
+            "2nd configurations",
+        )
+        for key in keys:
+            self[key] = P[key].widget(frame)
+
+        # Binding for changing the GUI as parameters change
+        for key in ("compare",):
+            self[key].bind("<<ComboboxSelected>>", self.reset_dialog)
+            self[key].bind("<Return>", self.reset_dialog)
+            self[key].bind("<FocusOut>", self.reset_dialog)
 
         # and lay them out
         self.reset_dialog()
@@ -153,28 +161,27 @@ class TkTrainingSetAnalysis(seamm.TkNode):
         --------
         TkTrainingSetAnalysis.create_dialog
         """
+        # Shortcut for parameters
+        P = self.node.parameters
 
-        # Remove any widgets previously packed
         frame = self["frame"]
         for slave in frame.grid_slaves():
             slave.grid_forget()
 
-        # Shortcut for parameters
-        P = self.node.parameters
+        compare = self["compare"].get() == "yes"
 
         # keep track of the row in a variable, so that the layout is flexible
         # if e.g. rows are skipped to control such as "method" here
         row = 0
         widgets = []
-        for key in P:
-            if key[0] != "_" and key not in (
-                "results",
-                "extra keywords",
-                "create tables",
-            ):
-                self[key].grid(row=row, column=0, sticky=tk.EW)
-                widgets.append(self[key])
-                row += 1
+
+        keys = ("structures", "configurations", "compare")
+        if compare:
+            keys = keys + ("2nd structures", "2nd configurations")
+        for key in keys:
+            self[key].grid(row=row, column=0, sticky=tk.EW)
+            widgets.append(self[key])
+            row += 1
 
         # Align the labels
         sw.align_labels(widgets, sticky=tk.E)

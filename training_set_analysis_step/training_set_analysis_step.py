@@ -33,7 +33,7 @@ class TrainingSetAnalysisStep(object):
 
     my_description = {
         "description": "An interface for Training Set Analysis",
-        "group": "Simulations",
+        "group": "Analysis",
         "name": "Training Set Analysis",
     }
 
@@ -63,7 +63,9 @@ class TrainingSetAnalysisStep(object):
         TrainingSetAnalysis
         """
 
-        return training_set_analysis_step.TrainingSetAnalysis(flowchart=flowchart, **kwargs)
+        return training_set_analysis_step.TrainingSetAnalysis(
+            flowchart=flowchart, **kwargs
+        )
 
     def create_tk_node(self, canvas=None, **kwargs):
         """Create and return the graphical Tk node object.
