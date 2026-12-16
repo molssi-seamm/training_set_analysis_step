@@ -572,26 +572,16 @@ class TrainingSetAnalysis(seamm.Node):
         for configuration in configurations:
             configuration_name = f"{configuration.system.name}/{configuration.name}"
             configuration_names.append(configuration_name)
-            # See if the energy exists as a property. May be "potential energy"
-            for prop in (
-                "DfE0*",
-                "enthalpy of formation*",
-                "potential energy*",
-                "E#*",
-                "total energy*",
-                "energy*",
-            ):
-                available = configuration.properties.list(prop)
-                if len(available) > 0:
-                    # If there are more than one, take the latest as it is the most
-                    # likely one the user wants.
-                    key = available[-1]
-                    if "#" in key:
-                        data["Emodel"] = key.split("#", maxsplit=1)[1]
-                    E = configuration.properties.get(key)[key]["value"]
-                    units = configuration.properties.units(available[-1])
-                    E *= Q_(units).m_as("eV")
-                    Es.append(E)
+            # The energy, and below the stress, from one model: the kind of energy
+            # first in molsystem.REFERENCE_ENERGIES, from the model stored last.
+            reference = configuration.properties.reference()
+            key = reference["energy"]
+            if key is not None:
+                data["Emodel"] = reference["model"]
+                E = configuration.properties.get(key)[key]["value"]
+                units = configuration.properties.units(key)
+                E *= Q_(units).m_as("eV")
+                Es.append(E)
 
             # Coordinates
             atoms = configuration.atoms
@@ -618,14 +608,10 @@ class TrainingSetAnalysis(seamm.Node):
                     atom_forces = np.append(atom_forces, norms, axis=0)
 
             if configuration.periodicity == 3:
-                # Stress
-                available = configuration.properties.list("stress*")
-                if len(available) > 0:
-                    # If there are more than one, take the latest as it is the most
-                    # likely one the user wants.
-                    key = available[-1]
-                    if "#" in key:
-                        data["Smodel"] = key.split("#", maxsplit=1)[1]
+                # Stress, from the same model as the energy
+                key = reference["stress"]
+                if key is not None:
+                    data["Smodel"] = reference["model"]
                     units = configuration.properties.units(key)
                     stress = configuration.properties.get(key)[key]["value"]
                     factor = Q_(units).m_as("GPa")
