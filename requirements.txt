@@ -1,3 +1,4 @@
 seamm
 seamm-util
 seamm-widgets
+molsystem>=2026.12.16
