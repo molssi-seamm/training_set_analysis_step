@@ -14,7 +14,8 @@ History
      the scatter plot of the coordinates failed.
    * The energy-units parameter has its own prompt and help, and the pair plot of the
      coordinates its title.
-   * CI installs with uv from PyPI instead of conda.
+   * CI installs with uv from PyPI instead of conda; numpy, plotly and tabulate are
+     now declared as requirements.
 
 2026.3.1 -- Internal: switching from deprecated library pkg_resources to importlib
 

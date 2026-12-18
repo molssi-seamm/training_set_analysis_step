@@ -1,4 +1,7 @@
+molsystem>=2026.12.16
+numpy
+plotly
 seamm
 seamm-util
 seamm-widgets
-molsystem>=2026.12.16
+tabulate
