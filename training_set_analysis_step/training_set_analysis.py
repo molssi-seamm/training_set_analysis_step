@@ -450,6 +450,8 @@ class TrainingSetAnalysis(seamm.Node):
         energy_units = P["energy units"]
         if energy_units == "eV":
             fmt = ".3f"
+        elif energy_units == "E_h":
+            fmt = ".5f"
         else:
             fmt = ".1f"
         text = ""
@@ -580,7 +582,7 @@ class TrainingSetAnalysis(seamm.Node):
                 data["Emodel"] = reference["model"]
                 E = configuration.properties.get(key)[key]["value"]
                 units = configuration.properties.units(key)
-                E *= Q_(units).m_as("eV")
+                E *= Q_(units).m_as(energy_units)
                 Es.append(E)
 
             # Coordinates
@@ -591,7 +593,7 @@ class TrainingSetAnalysis(seamm.Node):
             for i in range(1, len(norms) + 1):
                 atom_indices.append(i)
                 atom_configuration_names.append(configuration_name)
-            if atom_forces is None:
+            if XYZs is None:
                 XYZs = norms
             else:
                 XYZs = np.append(XYZs, norms, axis=0)
@@ -619,13 +621,13 @@ class TrainingSetAnalysis(seamm.Node):
 
         data["configuration names"] = configuration_names
         data["XYZs"] = XYZs
+        data["atom configuration names"] = atom_configuration_names
+        data["atom indices"] = atom_indices
+        data["atom names"] = atom_names
         if len(Es) > 0:
             data["Es"] = np.array(Es)
         if atom_forces is not None:
             data["atom forces"] = atom_forces
-            data["atom configuration names"] = atom_configuration_names
-            data["atom indices"] = atom_indices
-            data["atom names"] = atom_names
         if len(stresses) > 0:
             data["stresses"] = np.array(stresses)
 
@@ -909,7 +911,7 @@ class TrainingSetAnalysis(seamm.Node):
         XYZfig = go.Figure()
         XYZfig.update_layout(
             title=dict(
-                text="Pairplot of the XYZorces",
+                text="Pairplot of the Coordinates",
                 x=0.5,
                 xanchor="center",
                 y=0.95,
