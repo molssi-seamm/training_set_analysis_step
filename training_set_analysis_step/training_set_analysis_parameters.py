@@ -221,8 +221,8 @@ class TrainingSetAnalysisParameters(seamm.Parameters):
             "default_units": "",
             "enumeration": ("kJ/mol", "kcal/mol", "eV", "E_h"),
             "format_string": "s",
-            "description": "regular expression:",
-            "help_text": "Use the configurations that match the regular expression",
+            "description": "Energy units:",
+            "help_text": "The units for the energies, and the forces (per Å)",
         },
     }
 
